@@ -92,15 +92,21 @@ question, skip that question.
    particular levels, both, or no preference?" Then, for each of target / avoid they chose, a multi-select of the
    levels: Junior / graduate; Mid-level; Senior; Lead / staff / principal and above.
    Why: targeted levels rank higher on the list; avoided levels are left off it entirely.
-3. "Which city do you want to work in, and roughly where do you live (an area or postcode)?"
-   Why: searches run for that city, and your home area lets the sheet show how far each office is from you.
-   Then: "How far would you happily commute? Offices within that many km of home get a bonus." (e.g. 5 km for
-   cycling, 15 km for a train or bus line)
+3. Where they'll work, with the question tool, single choice: "Do you want office or hybrid roles, fully remote
+   roles, or either?"
+   Why: this decides whether the daily searches look for jobs in your city, remote jobs open to your country, or
+   both.
+   Then, whatever they chose: "Which city or area would you like to work in, and roughly where do you live (an area or
+   postcode)?" For fully remote, the city is the one they'd pick if a good role needed some office days.
+   Why: even remote jobs usually only hire people in certain countries, so I need to know where you are; the city is
+   searched too.
+   Then, unless they chose fully remote only: "How far would you happily commute? Offices within that many km of
+   home get a bonus." (e.g. 5 km for cycling, 15 km for a train or bus line)
 Questions 4-6 are about the job posts themselves: you'll read every post and rate it against these answers.
 Introduce them once: "Next, three questions about what you look for when you read a job post."
 
-4. **Must-haves.** "What must a job post have for you to apply? Usually 2-3 things." (e.g. a main skill, hybrid
-   or remote, a product company)
+4. **Must-haves.** "What must a job post have for you to apply? Usually 2-3 things." (e.g. a main skill,
+   fully remote, a product company)
    Why: posts that have all of these go to the top; a post missing one drops far down the list.
 5. **Nice-to-haves.** "What in a job post would be a plus, but you'd still apply without it?" (e.g. pay around a
    figure, a domain you care about, a small team, a company you'd love to work for)
@@ -118,7 +124,7 @@ Introduce them once: "Next, three questions about what you look for when you rea
    `applications/` in the project (the `.gitignore` already keeps it out of git); explain at hand-over how to use it.
 
 Defaults (shown in the step 4 summary, not asked): contract roles are included; roles posted remote across a wider
-region (e.g. "remote Europe") count against; company boards to watch are the ones they named plus a few strong
+region (e.g. "remote Europe") count against, unless they want fully remote roles only; company boards to watch are the ones they named plus a few strong
 employers in their field and city; no pay band unless they gave one.
 
 ## 4. Write their config
@@ -137,12 +143,19 @@ Fill in `config.json` from the answers (the example file shows every field):
   (e.g. "BONUS: Senior or lead"). With no targeted level, set `senior_title` to `""` (no bonus). Set the searches'
   `experience_level` to `"Mid-Senior level"` only when every level they'd take is senior or above.
 - `pay_band_k`: the band they gave. If they gave none, use `[0, 0]` so pay doesn't change any score.
-- `home` lat/lon: look up the area they gave; `home.near_km`: their commute radius. `local_location` / `not_local_location`: regexes for "based here" and
+- `home` lat/lon: look up the area they gave; `home.near_km`: their commute radius (keep the example's value if
+  they didn't give one). `local_location` / `not_local_location`: regexes for "based here" and
   "posted region-wide". `board_location_keep`: their city and country; `board_remote_regions`: the regions a remote
   role must name for them to be able to take it (a bare "remote" on a company board is usually US-only).
-- `linkedin.searches`: 10-20 searches mixing role titles and skill keywords for their city, plus a few remote ones
-  for their country (`"remote": "Remote"`). Give each a short unique `name`. Mark searches in another city with
-  `"check_eligibility": true` (only kept if the ad says people where they live can apply).
+- `linkedin.searches`: 10-20 searches mixing role titles and skill keywords. Give each a short unique `name`. Mark
+  searches in another city with `"check_eligibility": true` (only kept if the ad says people where they live can
+  apply). How they split depends on question 3:
+  - Office or hybrid: mostly their city, plus a few remote ones for their country (`"remote": "Remote"`, location
+    the country).
+  - Fully remote: mostly remote ones for their country, plus a few for their city to catch remote roles that are
+    only listed there. Add a must-have "Fully remote" if they didn't name one in question 4. Set `near_bonus` to 0 (no commute) and
+    `auto_criteria.not_local.yes` to 0, since roles posted remote across a wider region are what they're after.
+  - Either: roughly half city, half remote, and the usual defaults.
 - `boards`: find each company's board with `python scripts/fetch_boards.py probe <slug> ...` (try the company
   name in lowercase, with and without hyphens). Keep only slugs that are found.
 Write `notes/criteria.md` in their own words from the interview.
