@@ -181,8 +181,9 @@ strongest 25-40 first and say so). Start with a smaller `limit_per_search` (e.g.
 
 ## 6. Review the scoring
 
-With the first spreadsheet open, summarise how roles are scored, in plain words and with their own criteria and the
-point values from their `config.json`, not the defaults below. A short table, for example:
+After the first run, summarise in chat how roles are scored, in plain words and with their own criteria and the point
+values from their `config.json`, not the defaults below. They don't need the spreadsheet open for this, though they
+can open it to see the resulting ranking. A short table, for example:
 
 | What gets checked in each post | Has it | Partly | Doesn't |
 |---|---|---|---|
