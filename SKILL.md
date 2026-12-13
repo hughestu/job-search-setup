@@ -169,21 +169,13 @@ PDF, to get the exact company and title), a spreadsheet, or a list they type or 
 distinctive part of the title. Never match on an agency name alone, because that hides every later role from that
 agency. If the date isn't known, use today's. Read the list back to them and ask whether anything is missing.
 
-Show them a short summary of the config (searches, must-haves, nice-to-haves, what counts against, what's left
-out, the defaults from step 3, how many past applications were recorded), then ask one question: "Anything to
-change?" Adjust before going on.
+Show them a short summary of the setup (the searches, the defaults from step 3, how many past applications were
+recorded), then ask one question: "Anything to change?" Adjust before going on.
 
-## 5. First run
+## 5. Review the scoring
 
-Open the project's `.claude/skills/refresh-job-list/SKILL.md` and follow it for today's date, from the project
-folder. On the first run there is no earlier list, so every role is new: read them all (or, if there are many, the
-strongest 25-40 first and say so). Start with a smaller `limit_per_search` (e.g. 20) if they're worried about cost.
-
-## 6. Review the scoring
-
-After the first run, summarise in chat how roles are scored, in plain words and with their own criteria and the point
-values from their `config.json`, not the defaults below. They don't need the spreadsheet open for this, though they
-can open it to see the resulting ranking. A short table, for example:
+Before the first run, summarise in chat how roles will be scored, in plain words and with their own criteria and
+the point values from their `config.json`, not the defaults below. A short table, for example:
 
 | What gets checked in each post | Has it | Partly | Doesn't |
 |---|---|---|---|
@@ -195,14 +187,20 @@ can open it to see the resulting ranking. A short table, for example:
 | Posted remote across a wider region | -2 | | |
 | Office within N km of home | +2 | | |
 
-Then list what is left off the list entirely (avoided levels, companies, ticked items from question 6) and what is
-never a filter, only a score (everything else, must-haves included).
+Leave out rows that are switched off in their config (no pay band, a commute bonus of 0, and so on). Then list what
+is left off the list entirely (avoided levels, companies, ticked items from question 6) and what is never a filter,
+only a score (everything else, must-haves included).
 
 Ask one question: "Anything you'd like to weigh more or less, add, or remove?" Examples help: "make the commute
 bonus bigger", "on-call should count against more", "widen the radius to 10 km". Make the change in
-`config.json` (and `notes/criteria.md` if it's a new preference), then rebuild today's sheet without searching
-again: `python scripts/compose.py <day>` and `python scripts/build_xlsx.py <day>` (ask them to close the
-spreadsheet first). Repeat until they're happy.
+`config.json` (and `notes/criteria.md` if it's a new preference), show the changed rows, and repeat until they're
+happy.
+
+## 6. First run
+
+Open the project's `.claude/skills/refresh-job-list/SKILL.md` and follow it for today's date, from the project
+folder. On the first run there is no earlier list, so every role is new: read them all (or, if there are many, the
+strongest 25-40 first and say so). Start with a smaller `limit_per_search` (e.g. 20) if they're worried about cost.
 
 ## 7. Hand over
 
@@ -214,5 +212,7 @@ Tell them:
   agent knows what they've applied for, so keeping it up to date keeps the list to roles still worth applying to.
 - Changing what they want: just say it ("count frontend roles against me more", "leave out banks"); the agent updates
   `notes/criteria.md` and `config.json`.
-- Where things are: `Jobs_<date>.xlsx` in the project; the Scoring tab holds the weights, and the scoring can be
-  changed any time the same way as in step 6.
+- Changing the scoring after seeing a sheet: say it the same way. The agent can rebuild that day's sheet without
+  searching again (`python scripts/compose.py <day>`, then `python scripts/build_xlsx.py <day>`); close the
+  spreadsheet in Excel first.
+- Where things are: `Jobs_<date>.xlsx` in the project; its Scoring tab shows the weights.
