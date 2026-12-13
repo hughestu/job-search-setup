@@ -1,0 +1,13 @@
+# Personal data: your settings, criteria, applications and results. Keep them out of git.
+config.json
+notes/criteria.md
+data/
+Jobs_*.xlsx
+~$*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets, in case any end up here
+.env

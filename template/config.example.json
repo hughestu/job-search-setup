@@ -1,0 +1,77 @@
+{
+ "_comment": "Everything personal about the search lives here. The setup skill fills it in from an interview; edit it any time. Regex values are Python regular expressions, matched case-insensitively.",
+
+ "owner": "Your first name",
+ "target": "One line on the job you want, e.g. 'Backend engineer (Python or TypeScript) at a product company, hybrid in Dublin'",
+ "applications_folder": "C:/Users/you/Documents/job_applications",
+ "currency": "EUR",
+ "pay_band_k": [90, 100],
+ "main_skill": "Python/TypeScript",
+
+ "home": {"label": "Home", "lat": 53.3498, "lon": -6.2603, "near_km": 5},
+ "local_location": "dublin|ireland",
+ "not_local_location": "europe|emea|united kingdom|\\buk\\b|london",
+
+ "linkedin": {
+  "country": "IE",
+  "time_range": "Past week",
+  "limit_per_search": 40,
+  "searches": [
+   {"name": "city_backend_python", "location": "Dublin", "keyword": "backend engineer python"},
+   {"name": "city_backend_typescript", "location": "Dublin", "keyword": "backend engineer typescript"},
+   {"name": "city_python_developer", "location": "Dublin", "keyword": "python developer"},
+   {"name": "city_node_developer", "location": "Dublin", "keyword": "node.js developer"},
+   {"name": "remote_backend", "location": "Ireland", "keyword": "backend engineer", "remote": "Remote"}
+  ]
+ },
+
+ "boards": {
+  "ashby": ["wayflyer", "evervault", "workhuman"],
+  "greenhouse": ["intercom", "stripe", "tines", "flipdish"],
+  "workable": ["fenergocareers"],
+  "lever": []
+ },
+ "board_location_keep": "dublin|ireland",
+ "board_remote_regions": "ireland|europe|emea|anywhere|worldwide|global",
+ "board_location_drop": "\\b(us|usa|united states|canada|americas|apac|india|latam)\\s*[-,(]?\\s*remote|remote\\s*[-,(]?\\s*(us|usa|united states|canada|north america|americas|apac|india|latam)\\b",
+ "board_title_keep": "engineer|developer|backend|back-end|software|platform",
+ "board_title_drop": "\\b(sales|account executive|recruit|marketing manager|counsel|legal|accountant|payroll|designer)\\b",
+
+ "screen": {
+  "required": {
+   "Python or TypeScript": "\\bpython\\b|typescript|node\\.?js|django|fastapi|nestjs",
+   "Backend": "backend|back-end|server-side|\\bapis?\\b|microservices?"
+  },
+  "exclude_companies": "",
+  "exclude_titles": "\\bprincipal\\b|\\bstaff\\b|director|head of|\\bvp\\b|intern\\b|graduate|junior|sales|recruit|product manager|marketing|counsel",
+  "keep_titles_anyway": ""
+ },
+
+ "senior_title": "\\b(senior|sr\\.?)\\b",
+ "not_senior_title": "senior manager|\\blead\\b|principal",
+
+ "criteria": [
+  {"key": "skill",     "label": "MUST: Python or TypeScript backend",  "kind": "must"},
+  {"key": "product",   "label": "MUST: Product company",               "kind": "must"},
+  {"key": "hybrid",    "label": "MUST: Hybrid in Dublin, max 3 days",  "kind": "must"},
+  {"key": "ownership", "label": "NICE: Small team, end-to-end ownership", "kind": "nice"},
+  {"key": "mentoring", "label": "NICE: Mentoring / room to learn",     "kind": "nice"},
+  {"key": "growth",    "label": "NICE: Growing, well-funded company",  "kind": "nice"},
+  {"key": "stack",     "label": "NICE: Modern stack (cloud, CI/CD)",   "kind": "nice"},
+  {"key": "domain",    "label": "NICE: Domain I care about",           "kind": "nice"},
+  {"key": "oncall",    "label": "AVOID: Heavy on-call",                "kind": "avoid"},
+  {"key": "legacy",    "label": "AVOID: Mostly legacy maintenance",    "kind": "avoid"},
+  {"key": "clearance", "label": "AVOID: Needs security clearance",     "kind": "avoid", "drop_if_yes": true}
+ ],
+ "auto_criteria": {
+  "senior":    {"label": "BONUS: Senior role",          "yes": 1},
+  "pay_band":  {"label": "BONUS: Pay in my band",       "yes": 1},
+  "not_local": {"label": "AVOID: Not based locally",    "yes": -2}
+ },
+ "points": {
+  "must":  {"Y": 2,   "P": -0.5,  "N": -3},
+  "nice":  {"Y": 0.5, "P": 0.25,  "N": 0},
+  "avoid": {"Y": -1.5, "P": -0.75, "N": 0}
+ },
+ "near_bonus": 2
+}
