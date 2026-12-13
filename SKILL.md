@@ -66,42 +66,72 @@ git. If they ever put the project on GitHub, only the scripts and examples go up
 
 ## 3. Interview the user
 
-Ask conversationally, a few questions at a time (use the question tool for choices). Cover:
-1. The role(s) they want, their experience (years, strongest skills, anything distinctive), seniority.
-2. Where: city, country, commute (a home area or postcode for distances), remote preferences. Whether roles posted
-   remote-across-a-region (e.g. "remote Europe") should count against a role.
-3. Must-haves (the 2-3 things a role can't lack), nice-to-haves, things that count against, and things to leave
-   out entirely (companies, industries, job types, levels).
-4. Pay: the band they're targeting and the currency.
-5. Contract roles: include them? (Default yes; the sheet has a Contract column.)
-6. Companies they'd love to work for (their job boards get checked every run).
-7. **Jobs they've already applied for.** Flag this clearly, because most people have applied somewhere before they
-   start. Explain why it matters: it's how Claude knows which roles to leave out. Every run drops roles they've
-   applied for, so each new spreadsheet lists only roles they haven't applied for yet. The workflow uses this
-   record for nothing else. Ask:
-   - Have they already applied for any jobs, and where is the record: a folder, a spreadsheet, a list in an email,
-     or just memory? Any of these will do.
-   - Where to keep the record from now on. Suggest an applications folder with one sub-folder per application named
-     `YYYY_MM_DD_company_role`, with the ad saved inside as a PDF. Adding a `_x` suffix when a role is dead is
-     optional; the role still counts as applied. Ask for the path, and create the folder if they agree. Making the
-     sub-folder when they apply is all they need to do; Claude picks it up on the next run.
-   Past applications don't need to be moved into this folder. Step 4 records them as they are.
+The interview settles two things: **what jobs to search for**, and **within those jobs, what must be there, what
+would be nice, and what to avoid**. Everything else gets a default the user can change in the summary at step 4.
+
+Ask **one question per message**. Start it with one plain line on why you're asking, then wait for the answer before
+asking the next. Keep each question short; offer examples, not sub-questions. If an answer already covers a later
+question, skip that question.
+
+0. *Shortcut, ask first.* "Do you have a CV or LinkedIn profile you can point me to?"
+   Why: I can draft your answers from it, so for each question below you only correct my guess.
+   If they share one, ask each later question as "Here's what I'd put: ... Anything to change?"
+1. "What kind of job are you looking for?" (e.g. "backend engineer", "product designer")
+   Why: this becomes the job titles and keywords searched every day.
+2. Seniority, with the question tool. First, single choice: "Do you want to target particular levels, avoid
+   particular levels, both, or no preference?" Then, for each of target / avoid they chose, a multi-select of the
+   levels: Junior / graduate; Mid-level; Senior; Lead / staff / principal and above.
+   Why: targeted levels rank higher on the list; avoided levels are left off it entirely.
+3. "Which city do you want to work in, and roughly where do you live (an area or postcode)?"
+   Why: searches run for that city, and your home area lets the sheet show how far each office is from you.
+   Then: "How far would you happily commute? Offices within that many km of home get a bonus." (e.g. 5 km for
+   cycling, 15 km for a train or bus line)
+Questions 4-6 are about the job posts themselves: Claude reads every post and rates it against these answers.
+Introduce them once: "Next, three questions about what you look for when you read a job post."
+
+4. **Must-haves.** "What must a job post have for you to apply? Usually 2-3 things." (e.g. a main skill, hybrid
+   or remote, a product company)
+   Why: posts that have all of these go to the top; a post missing one drops far down the list.
+5. **Nice-to-haves.** "What in a job post would be a plus, but you'd still apply without it?" (e.g. pay around a
+   figure, a domain you care about, a small team, a company you'd love to work for)
+   Why: these decide the order among posts that already have your must-haves. Companies you name also get their own
+   job boards checked every run.
+6. **Things to avoid.** "What in a job post would put you off?" (e.g. heavy on-call, a bank, contract work, a
+   particular company)
+   Why: these push a post down the list.
+   Then, with the question tool, a multi-select of the things they named: "Should any of these leave a post off the
+   list entirely, rather than just ranking it lower?" Ticked items are left out; the rest rank lower.
+7. "Have you already applied for any jobs? If so, where's the record: a folder, a spreadsheet, or just memory?"
+   Why: every run leaves out roles you've applied for, so the list shows only ones still worth applying to. This
+   record is the only way I know what you've applied for, and it's used for nothing else.
+   If they already keep a folder per application, use it as `applications_folder`. Otherwise create
+   `applications/` in the project (the `.gitignore` already keeps it out of git); explain at hand-over how to use it.
+
+Defaults (shown in the step 4 summary, not asked): contract roles are included; roles posted remote across a wider
+region (e.g. "remote Europe") count against; company boards to watch are the ones they named plus a few strong
+employers in their field and city; no pay band unless they gave one.
 
 ## 4. Write their config
 
 Fill in `config.json` from the answers (the example file shows every field):
 - `criteria`: one entry per must / nice / avoid item, short labels starting `MUST:`, `NICE:` or `AVOID:`, a short
   `key`. Use `"default": "Y"` for a must-have the searches already guarantee (e.g. location). Use
-  `"drop_if_yes": true` for anything they want left out entirely. Adjust `points` only if they ask.
+  `"drop_if_yes": true` for each item they ticked in question 6 (left out entirely). Adjust `points` only if they
+  ask.
 - `screen.required`: one regex per hard must-have that a job description must mention (e.g. the main skill and its
   frameworks). Keep these loose; Claude reads the ads properly later.
-- `screen.exclude_companies`, `screen.exclude_titles`: from their "leave out" answers.
-- `home` lat/lon: look up the area they gave. `local_location` / `not_local_location`: regexes for "based here" and
+- `screen.exclude_companies`, `screen.exclude_titles`: a company or job title they ticked in question 6, plus title words for each
+  avoided level (e.g. `junior|graduate|intern`, `\bstaff\b|\bprincipal\b|director|head of`). Drop the example's
+  level words for any level they didn't avoid.
+- Targeted levels: `senior_title` is a regex for their title words, and `auto_criteria.senior.label` names them
+  (e.g. "BONUS: Senior or lead"). With no targeted level, set `senior_title` to `""` (no bonus). Set the searches'
+  `experience_level` to `"Mid-Senior level"` only when every level they'd take is senior or above.
+- `pay_band_k`: the band they gave. If they gave none, use `[0, 0]` so pay doesn't change any score.
+- `home` lat/lon: look up the area they gave; `home.near_km`: their commute radius. `local_location` / `not_local_location`: regexes for "based here" and
   "posted region-wide". `board_location_keep`: their city and country; `board_remote_regions`: the regions a remote
   role must name for them to be able to take it (a bare "remote" on a company board is usually US-only).
 - `linkedin.searches`: 10-20 searches mixing role titles and skill keywords for their city, plus a few remote ones
-  for their country (`"remote": "Remote"`). Give each a short unique `name`. Set `experience_level` to
-  `"Mid-Senior level"` if they want senior roles, else leave it out. Mark searches in another city with
+  for their country (`"remote": "Remote"`). Give each a short unique `name`. Mark searches in another city with
   `"check_eligibility": true` (only kept if the ad says people where they live can apply).
 - `boards`: find each company's board with `python scripts/fetch_boards.py probe <slug> ...` (try the company
   name in lowercase, with and without hyphens). Keep only slugs that are found.
@@ -116,8 +146,9 @@ PDF, to get the exact company and title), a spreadsheet, or a list they type or 
 distinctive part of the title. Never match on an agency name alone, because that hides every later role from that
 agency. If the date isn't known, use today's. Read the list back to them and ask whether anything is missing.
 
-Show them a short summary of the config (searches, must-haves, what's left out, how many past applications were
-recorded) and adjust before going on.
+Show them a short summary of the config (searches, must-haves, nice-to-haves, what counts against, what's left
+out, the defaults from step 3, how many past applications were recorded), then ask one question: "Anything to
+change?" Adjust before going on.
 
 ## 5. First run
 
@@ -125,13 +156,39 @@ Open the project's `.claude/skills/refresh-job-list/SKILL.md` and follow it for 
 folder. On the first run there is no earlier list, so every role is new: read them all (or, if there are many, the
 strongest 25-40 first and say so). Start with a smaller `limit_per_search` (e.g. 20) if they're worried about cost.
 
-## 6. Hand over
+## 6. Review the scoring
+
+With the first spreadsheet open, summarise how roles are scored, in plain words and with their own criteria and the
+point values from their `config.json`, not the defaults below. A short table, for example:
+
+| What Claude checks in each post | Has it | Partly | Doesn't |
+|---|---|---|---|
+| Must-haves (list each) | +2 | -0.5 | -3 |
+| Nice-to-haves (list each) | +0.5 | +0.25 | 0 |
+| Things to avoid (list each) | -1.5 | -0.75 | 0 |
+| A level you targeted (name them) | +1 | | |
+| Pay in your band (if they gave one) | +1 | | |
+| Posted remote across a wider region | -2 | | |
+| Office within N km of home | +2 | | |
+
+Then list what is left off the list entirely (avoided levels, companies, ticked items from question 6) and what is
+never a filter, only a score (everything else, must-haves included).
+
+Ask one question: "Anything you'd like to weigh more or less, add, or remove?" Examples help: "make the commute
+bonus bigger", "on-call should count against more", "widen the radius to 10 km". Make the change in
+`config.json` (and `notes/criteria.md` if it's a new preference), then rebuild today's sheet without searching
+again: `python scripts/compose.py <day>` and `python scripts/build_xlsx.py <day>` (ask them to close the
+spreadsheet first). Repeat until they're happy.
+
+## 7. Hand over
 
 Tell them:
 - Open the project folder in Claude Code and say "run the job search" each day (or a few times a week).
-- Applying to a role: make its folder in the applications folder (or tell Claude "I applied to X"). The next run
-  records it and leaves it off the spreadsheet. That record is the only way Claude knows what they've applied for,
-  so keeping it up to date keeps the list to roles that are still worth applying to.
+- Applying to a role: make a sub-folder for it in the applications folder named `YYYY_MM_DD_company_role`, with the
+  ad saved inside as a PDF (or just tell Claude "I applied to X"). A `_x` suffix for a dead role is optional; it still
+  counts as applied. The next run records it and leaves it off the spreadsheet. That record is the only way Claude
+  knows what they've applied for, so keeping it up to date keeps the list to roles that are still worth applying to.
 - Changing what they want: just say it ("count frontend roles against me more", "leave out banks"); Claude updates
   `notes/criteria.md` and `config.json`.
-- Where things are: `Jobs_<date>.xlsx` in the project; the Scoring tab holds the weights.
+- Where things are: `Jobs_<date>.xlsx` in the project; the Scoring tab holds the weights, and the scoring can be
+  changed any time the same way as in step 6.

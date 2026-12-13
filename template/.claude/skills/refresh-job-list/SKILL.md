@@ -61,7 +61,8 @@ filter, to `config.json`, so every later run applies it. Say what you changed.
    - `new`: one entry per new role: `summary` (what the job is, plain English, 1-2 sentences), `why` (why it fits,
      then "Caveats: ..."), `r` with a Y / P / N for each criterion key in `config.json`, `pay_est` [lo, hi] in
      thousands when no salary is listed, `office` [text, km] or [text, lat, lon] for an office-based role (look the
-     office up), `"senior": true` when the ad says the role is senior without saying so in the title.
+     office up), `"senior": true` when the ad puts the role at a level the user targets (`auto_criteria.senior` label in
+     `config.json`) without saying so in the title.
    - `notes`: what was searched, the counts from screen.py, and what was left out and why.
    Then fill in `data/role_terms.json` for every role without an entry: run `python scripts/role_terms.py <day>`,
    read the printed sentences, and record contract status and the years asked for (rules in that script's docstring).

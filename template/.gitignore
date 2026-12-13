@@ -2,6 +2,7 @@
 config.json
 notes/criteria.md
 data/
+applications/
 Jobs_*.xlsx
 ~$*.xlsx
 
