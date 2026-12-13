@@ -42,8 +42,9 @@ filter, to `config.json`, so every later run applies it. Say what you changed.
    python scripts/diff_boards.py <day>
    ```
    Read the description of any new board posting that might fit (in `data/<day>/boards.json`).
-3. **LinkedIn**, in the background (5-15 minutes; you'll be notified when it ends; don't poll):
-   `python scripts/run_searches.py <day>`. Tell the user it's running.
+3. **LinkedIn**: `python scripts/run_searches.py <day>` takes 5-15 minutes. Tell the user it's running. If your
+   agent can run commands in the background and tell you when they end, do that and don't poll; otherwise run it in
+   the foreground with a timeout of at least 20 minutes.
 4. **Screen**:
    ```bash
    python scripts/screen.py <day>

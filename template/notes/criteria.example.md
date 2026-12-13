@@ -1,6 +1,6 @@
 # What I'm looking for
 
-Written in plain English. Claude reads this before rating every role. Add to it whenever you notice something.
+Written in plain English. The AI agent reads this before rating every role. Add to it whenever you notice something.
 
 ## Who I am
 - Role I want, years of experience, strongest skills, anything unusual (a career change, a niche domain, ...).

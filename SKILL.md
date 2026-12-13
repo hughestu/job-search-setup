@@ -1,18 +1,22 @@
 ---
 name: job-search-setup
-description: Set up a personal, repeatable job search with Claude Code - interview the user about the roles they want, install the Bright Data plugin and CLI and check the tools, create a job-search project with scripts, config and a daily refresh skill, and do the first run. Use when the user asks to set up the job search, "the job search process", a job-hunt workflow like a friend's, or to start the job-search kit.
+description: Set up a personal, repeatable job search with Claude Code or Codex - interview the user about the roles they want, install the Bright Data plugin and CLI and check the tools, create a job-search project with scripts, config and a daily refresh skill, and do the first run. Use when the user asks to set up the job search, "the job search process", a job-hunt workflow like a friend's, or to start the job-search kit.
 ---
 
 # Set up the job search
 
-This skill creates a job-search project for the user. Afterwards they open that folder in Claude Code and say
-"run the job search" each day; its own `refresh-job-list` skill does the rest and produces a ranked spreadsheet of
-open roles they haven't applied to yet.
+This skill creates a job-search project for the user. Afterwards they open that folder in their coding agent
+(Claude Code or Codex) and say "run the job search" each day; its own `refresh-job-list` skill does the rest and
+produces a ranked spreadsheet of open roles they haven't applied to yet.
+
+This skill works in Claude Code and in Codex. Where a step differs, it says so. "The question tool" means a
+multiple-choice prompt if your agent has one (Claude Code's AskUserQuestion); without one, ask the same question as
+a short numbered list and let the user reply with numbers.
 
 How it works, in one paragraph you can tell the user: scripts search LinkedIn (through Bright Data, a paid scraping
-service) and companies' public job boards; they drop roles already seen or applied to; Claude reads each remaining
-ad against the user's criteria, rates it and writes a two-line verdict; a script scores the ratings and builds a
-dated .xlsx. Everything personal lives in `config.json` and `notes/criteria.md` in the project.
+service) and companies' public job boards; they drop roles already seen or applied to; the AI agent reads each
+remaining ad against the user's criteria, rates it and writes a two-line verdict; a script scores the ratings and
+builds a dated .xlsx. Everything personal lives in `config.json` and `notes/criteria.md` in the project.
 
 The project template is in this skill's folder: `template/` (next to this file).
 
@@ -20,19 +24,23 @@ Work through the steps in order. Keep the user informed in plain language; they 
 
 ## 1. Bright Data first, then a quick tool check
 
-**Install the Bright Data plugin first.** It comes from Anthropic's official plugin marketplace. Ask the user, then run:
+**In Claude Code, install the Bright Data plugin first.** It comes from Anthropic's official plugin marketplace.
+Ask the user, then run:
 ```bash
 claude plugin install brightdata-plugin@claude-plugins-official
 ```
 If the user prefers, they can add it themselves from the app's plugin menu or with `/plugin` in the terminal.
 Then install the Bright Data CLI (`bdata`) and log in, following the plugin's `agent-onboarding` skill. Plugin skills
-may only load in a new session, so if it isn't available yet, carry on without restarting:
+may only load in a new session, so if it isn't available yet, carry on without restarting, as below.
+
+**In Codex (or any other agent), skip the plugin**: it's Claude Code only, and the workflow doesn't need it. Install
+the CLI and log in directly:
 - Install: `npm install -g @brightdata/cli`. On Mac or Linux, `curl -fsSL https://cli.brightdata.com/install.sh | bash`
   also works.
 - Log in: the user runs `bdata login` themselves. It opens a browser where they sign up or sign in. Never ask for,
   type or store their API key or password.
 
-The plugin is the starting point, but the scripts call the `bdata` CLI directly, so the CLI must be installed and
+Either way, the scripts call the `bdata` CLI directly, so the CLI must be installed and
 logged in. The Bright Data connector (MCP) alone isn't enough.
 
 **Then run one check.** Most machines already have the tools, so don't walk the user through installs unless
@@ -60,6 +68,8 @@ Ask where to create it (default: a new folder `job-search` in their home or docu
 - `config.example.json` -> `config.json`
 - `notes/criteria.example.md` -> `notes/criteria.md`
 - create `data/applied.json` as `{"applied": []}` and `data/role_terms.json` as `{}`
+- copy `.claude/skills/refresh-job-list/` to `.agents/skills/refresh-job-list/` as well. Claude Code reads project
+  skills from `.claude/skills`, Codex from `.agents/skills`; with both, the project works in either agent.
 
 The `.gitignore` keeps their personal files (`config.json`, `notes/criteria.md`, `data/`, the spreadsheets) out of
 git. If they ever put the project on GitHub, only the scripts and examples go up. Leave it in place.
@@ -86,7 +96,7 @@ question, skip that question.
    Why: searches run for that city, and your home area lets the sheet show how far each office is from you.
    Then: "How far would you happily commute? Offices within that many km of home get a bonus." (e.g. 5 km for
    cycling, 15 km for a train or bus line)
-Questions 4-6 are about the job posts themselves: Claude reads every post and rates it against these answers.
+Questions 4-6 are about the job posts themselves: you'll read every post and rate it against these answers.
 Introduce them once: "Next, three questions about what you look for when you read a job post."
 
 4. **Must-haves.** "What must a job post have for you to apply? Usually 2-3 things." (e.g. a main skill, hybrid
@@ -119,7 +129,7 @@ Fill in `config.json` from the answers (the example file shows every field):
   `"drop_if_yes": true` for each item they ticked in question 6 (left out entirely). Adjust `points` only if they
   ask.
 - `screen.required`: one regex per hard must-have that a job description must mention (e.g. the main skill and its
-  frameworks). Keep these loose; Claude reads the ads properly later.
+  frameworks). Keep these loose; you'll read the ads properly later.
 - `screen.exclude_companies`, `screen.exclude_titles`: a company or job title they ticked in question 6, plus title words for each
   avoided level (e.g. `junior|graduate|intern`, `\bstaff\b|\bprincipal\b|director|head of`). Drop the example's
   level words for any level they didn't avoid.
@@ -161,7 +171,7 @@ strongest 25-40 first and say so). Start with a smaller `limit_per_search` (e.g.
 With the first spreadsheet open, summarise how roles are scored, in plain words and with their own criteria and the
 point values from their `config.json`, not the defaults below. A short table, for example:
 
-| What Claude checks in each post | Has it | Partly | Doesn't |
+| What gets checked in each post | Has it | Partly | Doesn't |
 |---|---|---|---|
 | Must-haves (list each) | +2 | -0.5 | -3 |
 | Nice-to-haves (list each) | +0.5 | +0.25 | 0 |
@@ -183,12 +193,12 @@ spreadsheet first). Repeat until they're happy.
 ## 7. Hand over
 
 Tell them:
-- Open the project folder in Claude Code and say "run the job search" each day (or a few times a week).
+- Open the project folder in Claude Code or Codex and say "run the job search" each day (or a few times a week).
 - Applying to a role: make a sub-folder for it in the applications folder named `YYYY_MM_DD_company_role`, with the
-  ad saved inside as a PDF (or just tell Claude "I applied to X"). A `_x` suffix for a dead role is optional; it still
-  counts as applied. The next run records it and leaves it off the spreadsheet. That record is the only way Claude
-  knows what they've applied for, so keeping it up to date keeps the list to roles that are still worth applying to.
-- Changing what they want: just say it ("count frontend roles against me more", "leave out banks"); Claude updates
+  ad saved inside as a PDF (or just say "I applied to X"). A `_x` suffix for a dead role is optional; it still
+  counts as applied. The next run records it and leaves it off the spreadsheet. That record is the only way the
+  agent knows what they've applied for, so keeping it up to date keeps the list to roles still worth applying to.
+- Changing what they want: just say it ("count frontend roles against me more", "leave out banks"); the agent updates
   `notes/criteria.md` and `config.json`.
 - Where things are: `Jobs_<date>.xlsx` in the project; the Scoring tab holds the weights, and the scoring can be
   changed any time the same way as in step 6.

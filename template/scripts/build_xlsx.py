@@ -96,7 +96,7 @@ sc.cell(row=near_row + 1, column=2, value=cfg.get("near_bonus", 0))
 for row in (near_row, near_row + 1):
     sc.cell(row=row, column=2).font = Font(name=FONT, color="0000FF")
     sc.cell(row=row, column=2).fill = PatternFill("solid", start_color="FFFF00")
-sc.cell(row=near_row + 3, column=1, value="Ratings are Claude's reading of each job ad. Change any Yes / Partial / No "
+sc.cell(row=near_row + 3, column=1, value="Ratings are the AI agent's reading of each job ad. Change any Yes / Partial / No "
         "on the Jobs tab and the score updates. Pay marked 'est.' is an estimate.").font = Font(name=FONT)
 sc.column_dimensions["A"].width = 70
 
